@@ -100,7 +100,6 @@ resetBtn.addEventListener('click', () => {
     playerImg.src = './assets/fist.png';
 })
 
-let computerMove = ' ';
 const score = JSON.parse(localStorage.getItem('score')) || {
     Wins: 0,
     Losses: 0,
@@ -112,9 +111,30 @@ if(JSON.parse(localStorage.getItem('score'))){
     comScore.innerHTML = score.Losses
 }
 
-function playGame(playerMove){  //parameter function
+async function playGame(playerMove){
     let result = '';
-    pickComputerMove();   
+    const computerMove = pickComputerMove();
+
+    // Keep the choices hidden and inputs locked until both hands finish shaking.
+    playBtns.forEach((btn) => btn.disabled = true);
+    resetBtn.disabled = true;
+    comImg.src = './assets/fist.png';
+    playerImg.src = './assets/fist.png';
+    statement.textContent = '...';
+
+    const shakingImages = [comImg, playerImg];
+    const animationFinished = Promise.all(shakingImages.map((image) => new Promise((resolve) => {
+        image.addEventListener('animationend', () => {
+            image.classList.remove('shake');
+            resolve();
+        }, { once: true });
+    })));
+
+    shakingImages.forEach((image) => {
+        image.classList.remove('shake');
+        void image.offsetWidth;
+        image.classList.add('shake');
+    });
 
     if(playerMove === 'Scissors'){
         if(computerMove === 'Rock'){
@@ -124,7 +144,6 @@ function playGame(playerMove){  //parameter function
         }else if(computerMove === 'Scissors'){
             result = 'Tie';
         }
-        playerImg.src = './assets/v (1).png';
     }
     else if(playerMove === 'Paper'){ 
         if(computerMove === 'Rock'){
@@ -134,7 +153,6 @@ function playGame(playerMove){  //parameter function
         }else if(computerMove === 'Scissors'){
             result = 'You Lose !';
         }
-        playerImg.src = './assets/stop (1).png';
     }
     else{
         if(computerMove === 'Rock'){
@@ -144,8 +162,13 @@ function playGame(playerMove){  //parameter function
         }else if(computerMove === 'Scissors'){
             result = 'You Won !';
         }
-        playerImg.src = './assets/fist.png';
     }
+
+    // Reveal the chosen moves and result only after the shake completes.
+    await animationFinished;
+
+    comImg.src = getMoveImage(computerMove);
+    playerImg.src = getMoveImage(playerMove);
 
     if(result === 'You Won !'){
         score.Wins += 1 ;
@@ -170,21 +193,22 @@ function playGame(playerMove){  //parameter function
     statement.textContent = `${result}`;
     plaScore.textContent = `${score.Wins}`;
     comScore.textContent = `${score.Losses}`;
+
+    playBtns.forEach((btn) => btn.disabled = false);
+    resetBtn.disabled = false;
 }
 
 function pickComputerMove(){
-    const randomNumber = Math.ceil(Math.random()*3);
+    const moves = ['Rock', 'Paper', 'Scissors'];
+    // Keep the index within the three supported choices.
+    const randomNumber = Math.floor(Math.random() * moves.length);
+    return moves[randomNumber];
+}
 
-    if(randomNumber === 0){
-        computerMove = 'Rock';
-        comImg.src = './assets/fist.png';
-    }else if(randomNumber === 1){
-        computerMove = 'Paper';
-        comImg.src = './assets/stop (1).png';
-    }else if(randomNumber === 2){
-        computerMove = 'Scissors';
-        comImg.src = './assets/v (1).png';
-    }
+function getMoveImage(move){
+    if(move === 'Paper') return './assets/stop (1).png';
+    if(move === 'Scissors') return './assets/v (1).png';
+    return './assets/fist.png';
 }
 
 let bounceAudioContext;

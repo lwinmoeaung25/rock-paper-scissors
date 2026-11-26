@@ -110,6 +110,23 @@ body{
 #playerImg{
     transform:rotate(-90deg);
 }
+#comImg, #playerImg{
+    position:relative;
+}
+#comImg.shake, #playerImg.shake{
+    animation:hand-shake .25s ease-in-out 3;
+}
+@keyframes hand-shake{
+    0%, 100%{
+        left:0;
+    }
+    25%, 75%{
+        left:10px;
+    }
+    50%{
+        left:-10px;
+    }
+}
 #statement{
     background-color: var(--paper);
     color:var(--main);
