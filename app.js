@@ -117,7 +117,6 @@ async function playGame(playerMove){
 
     // Keep the choices hidden and inputs locked until both hands finish shaking.
     playBtns.forEach((btn) => btn.disabled = true);
-    resetBtn.disabled = true;
     comImg.src = './assets/fist.png';
     playerImg.src = './assets/fist.png';
     statement.textContent = '...';
